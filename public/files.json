@@ -1,0 +1,131 @@
+{
+ "code": "code.json",
+ "fonts": [
+  {
+   "url": "fonts/texgyreadventor-regular.otf",
+   "path": "/app/ppt_migrator/fonts/texgyreadventor-regular.otf"
+  },
+  {
+   "url": "fonts/texgyreadventor-bold.otf",
+   "path": "/app/ppt_migrator/fonts/texgyreadventor-bold.otf"
+  },
+  {
+   "url": "fonts/DejaVuSans.ttf",
+   "path": "/app/ppt_migrator/fonts/DejaVuSans.ttf"
+  },
+  {
+   "url": "fonts/DejaVuSans-Bold.ttf",
+   "path": "/app/ppt_migrator/fonts/DejaVuSans-Bold.ttf"
+  }
+ ],
+ "templates": [
+  {
+   "strand": "Phonics",
+   "band": "G2-5",
+   "lang": "en",
+   "url": "tpl/en-G2-5-Phonics.pptx",
+   "path": "/app/templates/English Templates/New_Final_G2-5 Phonics Template.pptx",
+   "size": 3208367,
+   "b64": false
+  },
+  {
+   "strand": "Reading",
+   "band": "G2-5",
+   "lang": "en",
+   "url": "tpl/en-G2-5-Reading.pptx",
+   "path": "/app/templates/English Templates/New_Final_G2-5 Reading Template.pptx",
+   "size": 3183899,
+   "b64": false
+  },
+  {
+   "strand": "Writing",
+   "band": "G2-5",
+   "lang": "en",
+   "url": "tpl/en-G2-5-Writing.pptx",
+   "path": "/app/templates/English Templates/New_Final_G2-5 Writing Template.pptx",
+   "size": 13606156,
+   "b64": false
+  },
+  {
+   "strand": "Phonics",
+   "band": "GK-1",
+   "lang": "en",
+   "url": "tpl/en-GK-1-Phonics.pptx",
+   "path": "/app/templates/English Templates/New_Final_GK-1 Phonics Template.pptx",
+   "size": 3213121,
+   "b64": false
+  },
+  {
+   "strand": "Reading",
+   "band": "GK-1",
+   "lang": "en",
+   "url": "tpl/en-GK-1-Reading.pptx",
+   "path": "/app/templates/English Templates/New_Final_GK-1 Reading Template.pptx",
+   "size": 3186899,
+   "b64": false
+  },
+  {
+   "strand": "Writing",
+   "band": "GK-1",
+   "lang": "en",
+   "url": "tpl/en-GK-1-Writing.pptx",
+   "path": "/app/templates/English Templates/New_Final_GK-1 Writing Template.pptx",
+   "size": 13621890,
+   "b64": false
+  },
+  {
+   "strand": "Phonics",
+   "band": "G2-5",
+   "lang": "es",
+   "url": "tpl/es-G2-5-Phonics.pptx",
+   "path": "/app/templates/Spanish Templates/DL_Final_G2-5 Phonics Template.pptx",
+   "size": 3608111,
+   "b64": false
+  },
+  {
+   "strand": "Reading",
+   "band": "G2-5",
+   "lang": "es",
+   "url": "tpl/es-G2-5-Reading.pptx",
+   "path": "/app/templates/Spanish Templates/DL_Final_G2-5 Reading Template.pptx",
+   "size": 3391541,
+   "b64": false
+  },
+  {
+   "strand": "Writing",
+   "band": "G2-5",
+   "lang": "es",
+   "url": "tpl/es-G2-5-Writing.pptx",
+   "path": "/app/templates/Spanish Templates/DL_Final_G2-5 Writing Template.pptx",
+   "size": 13811414,
+   "b64": false
+  },
+  {
+   "strand": "Phonics",
+   "band": "GK-1",
+   "lang": "es",
+   "url": "tpl/es-GK-1-Phonics.pptx",
+   "path": "/app/templates/Spanish Templates/DL_Final_GK-1 Phonics Template.pptx",
+   "size": 3614417,
+   "b64": false
+  },
+  {
+   "strand": "Reading",
+   "band": "GK-1",
+   "lang": "es",
+   "url": "tpl/es-GK-1-Reading.pptx",
+   "path": "/app/templates/Spanish Templates/DL_Final_GK-1 Reading Template.pptx",
+   "size": 3396055,
+   "b64": false
+  },
+  {
+   "strand": "Writing",
+   "band": "GK-1",
+   "lang": "es",
+   "url": "tpl/es-GK-1-Writing.pptx",
+   "path": "/app/templates/Spanish Templates/DL_Final_GK-1 Writing Template.pptx",
+   "size": 13821463,
+   "b64": false
+  }
+ ]
+}

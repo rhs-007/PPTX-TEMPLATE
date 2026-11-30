@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPT Template Migrator</title>
+<link rel="icon" href="data:,">
+<style>
+/* VOICE: a calm work tool - the same app the team already uses, now in the browser.
+   IDEA: a conversion desk: drop old decks in, check the guesses, take new decks out.
+   PICTURE: the deck list itself, with clear status pills.
+   COLOUR and TYPE: deep teal header, white cards, teal action colour; system UI font.
+   LAYOUT: one column of numbered cards, table scrolls sideways on phones. */
+:root{color-scheme:light dark;
+  --ink:light-dark(#1d2a33,#e3eaee);--muted:light-dark(#5d6b75,#9aabb5);--line:light-dark(#dde3e7,#2c3a42);
+  --bg:light-dark(#f4f6f7,#0f171b);--card:light-dark(#fff,#162228);--field:light-dark(#fff,#0f1a1f);
+  --brand:#1f8f86;--brand-2:light-dark(#e8f5f3,#123a37);
+  --warn:light-dark(#a85d00,#ffb454);--warn-bg:light-dark(#fff4e0,#3a2a10);
+  --bad:light-dark(#b3261e,#ff8a80);--bad-bg:light-dark(#fdecea,#3d1714);
+  --good:light-dark(#18794e,#6ee0a6);--good-bg:light-dark(#e6f4ec,#113626);
+  --run:light-dark(#2853a3,#9cbcff);--run-bg:light-dark(#e7eef9,#172a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:#163a44;color:#fff;padding:18px max(5vw,16px);display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;font-weight:600}
+header p{margin:0;color:#b9d3d6;font-size:13px}
+.boot{padding:10px max(5vw,16px);font-size:13px;border-bottom:1px solid var(--line);background:var(--brand-2);display:flex;gap:10px;align-items:center}
+.boot.bad{background:var(--bad-bg);color:var(--bad)}
+.spin{width:14px;height:14px;border:2px solid var(--brand);border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+main{max-width:1180px;margin:22px auto;padding:0 max(2vw,12px);display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted)} .small{font-size:12px}
+.drop{border:2px dashed #8fa6ad;border-radius:10px;padding:34px 16px;text-align:center;cursor:pointer;background:var(--field);transition:.15s}
+.drop.over{border-color:var(--brand);background:var(--brand-2)}
+.drop.off{opacity:.55;cursor:wait}
+.drop b{font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;text-align:left;color:var(--muted);font-size:12px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.name{min-width:200px;max-width:330px;overflow-wrap:anywhere}
+select,input[type=text]{font:inherit;font-size:16px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+td select{font-size:14px}
+select.unsure{border-color:var(--warn);background:var(--warn-bg)}
+button{font:inherit;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:7px;padding:8px 13px;cursor:pointer;min-height:36px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button.link{border:none;background:none;color:var(--brand);padding:2px 4px;text-decoration:underline;min-height:0}
+button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:var(--good-bg);color:var(--good)} .chk{background:var(--warn-bg);color:var(--warn)}
+.err{background:var(--bad-bg);color:var(--bad)} .run{background:var(--run-bg);color:var(--run)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tgrid td{font-size:13px;padding:6px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.msg{margin-top:10px;font-size:13px;padding:8px 12px;border-radius:8px;display:none}
+.msg.show{display:block} .msg.bad{background:var(--bad-bg);color:var(--bad)} .msg.good{background:var(--good-bg);color:var(--good)}
+.msg.info{background:var(--brand-2)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+dialog{border:none;border-radius:12px;max-width:980px;width:92vw;max-height:86vh;padding:0;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog .head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+dialog .body{padding:6px 24px 22px;overflow:auto;max-height:calc(86vh - 64px);line-height:1.5}
+dialog .body table{font-size:12.5px} dialog .body td,dialog .body th{padding:4px 6px}
+.labels{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;max-width:720px}
+details summary{cursor:pointer;font-weight:600}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+@media(max-width:600px){.labels{grid-template-columns:1fr}.labels>span:first-child{display:none}}
+</style>
+</head>
+<body>
+<header><h1>PPT Template Migrator</h1><p>Old lesson decks &rarr; new Phonics / Reading / Writing templates, content unchanged &middot; runs in your browser &middot; version 3.1.1</p></header>
+<div class="boot" id="boot"><span class="spin" id="spin"></span><span id="bootmsg">Starting the converter in your browser&hellip; The first time this downloads about 25&nbsp;MB.</span></div>
+<main>
+  <section class="card">
+    <h2>1. Add old decks <span class="muted small">.pptx files, or a .zip of folders (Phonics / Reading / Writing)</span></h2>
+    <div id="drop" class="drop off" tabindex="0" role="button" aria-label="Add decks"><b>Drop decks here</b><br><span class="muted">or click to choose files</span>
+      <input id="files" type="file" accept=".pptx,.zip" multiple hidden></div>
+    <div id="deckwrap" style="display:none;margin-top:14px">
+      <div class="scroll"><table><thead><tr><th>Deck</th><th>Strand</th><th>Grade</th><th>Language</th><th>Status</th><th></th></tr></thead>
+      <tbody id="decks"></tbody></table></div>
+      <div class="bar">
+        <button class="primary" id="convert">Convert all</button>
+        <button id="dlall" disabled>Download all (.zip)</button>
+        <button id="clear" class="link">Clear list</button>
+        <span id="summary" class="muted"></span>
+      </div>
+      <div class="hint">Amber boxes mean the detection was not sure &ndash; please check them before converting.</div>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="note">Your decks never leave this computer: the conversion runs inside this browser tab, and closing the tab clears them.
+      If the browser becomes slow, convert in smaller batches (Clear list in between).</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Templates <button id="addtpl">Use my own template&hellip;</button><input id="tplfiles" type="file" accept=".pptx,.potx" multiple hidden></h2>
+    <div class="tgrid" id="tgrid"></div>
+    <div class="hint">All 12 templates come with this page; each is downloaded only when a deck needs it. A template you add here replaces the matching one, in this tab only.</div>
+  </section>
+
+  <section class="card">
+    <details><summary>Settings &ndash; panel headings and time</summary>
+      <p class="muted small">Headings the converter writes above the moved text in the side panels, and how the time is written in the header.</p>
+      <div class="labels">
+        <span></span><b>English</b><b>Spanish</b>
+        <span>Learning outcomes</span><input type="text" id="l_en_outcomes"><input type="text" id="l_es_outcomes">
+        <span>Teacher notes</span><input type="text" id="l_en_teach"><input type="text" id="l_es_teach">
+        <span>Student box</span><input type="text" id="l_en_student"><input type="text" id="l_es_student">
+        <span>Time in header</span><input type="text" id="l_en_time" placeholder="(N Min.)"><input type="text" id="l_es_time" placeholder="(N Min.)">
+      </div>
+      <p class="hint"><b>N</b> stands for the minutes from the old deck. Example: <b>(N Min.)</b> gives (7 Min.), <b>(N Min)</b> gives (7 Min), <b>N minutos</b> gives 7 minutos.</p>
+      <div class="bar"><button id="savelabels">Save settings</button><span id="saved" class="muted"></span></div>
+    </details>
+  </section>
+</main>
+
+<dialog id="dlg"><div class="head"><b id="dlgtitle">Report</b><button id="dlgclose">Close</button></div><div class="body" id="dlgbody"></div></dialog>
+
+<script src="core.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const STRANDS = ["Phonics","Reading","Writing"], BANDS = ["GK-1","G2-5"], LANGS = [["en","English"],["es","Spanish"]];
+const BASE = new URL("./", location.href).href;
+let items = [], ready = false, busy = false;
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function say(text, kind){ const m = $("#msg"); m.textContent = text || ""; m.className = "msg" + (text ? " show " + (kind||"info") : ""); }
+function boot(text, bad){
+  const b = $("#boot");
+  if (!text && !bad) { b.style.display = "none"; return; }
+  b.style.display = ""; b.classList.toggle("bad", !!bad); $("#spin").style.display = bad ? "none" : "";
+  $("#bootmsg").textContent = text;
+}
+
+// ------------------------------------------------------------------ back end (Python in a worker, else in the page)
+let worker = null, seq = 0, local = null;
+const pending = new Map();
+function viaWorker(op, args, transfer){
+  return new Promise((res, rej) => { const id = ++seq; pending.set(id, {res, rej}); worker.postMessage({id, op, args}, transfer || []); });
+}
+async function startWorker(){
+  worker = new Worker("worker.js");
+  worker.onmessage = e => {
+    const m = e.data || {};
+    if (m.progress !== undefined) { if (!ready) boot(m.progress || "Starting…"); else if (m.progress) say(m.progress); return; }
+    const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+    m.ok ? p.res(m.res) : p.rej(new Error(m.error));
+  };
+  worker.onerror = e => { e.preventDefault && e.preventDefault(); for (const p of pending.values()) p.rej(new Error(e.message || "The converter stopped")); pending.clear(); };
+  await viaWorker("start", {pyodideBase: window.PPTM_PYODIDE_OVERRIDE || null});
+}
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src)); document.head.appendChild(s); }); }
+async function startLocal(){
+  const pyBase = window.PPTM_PYODIDE_OVERRIDE || PPTM_PYODIDE;
+  await loadScript(pyBase + "pyodide.js");
+  local = pptmStart(BASE, pyBase, msg => { if (!ready) boot(msg || "Starting…"); else if (msg) say(msg); });
+  await local;
+}
+async function rpc(op, args, transfer){
+  if (worker) return viaWorker(op, args, transfer);
+  const be = await local; const [res] = await pptmHandle(be, op, args); return res;
+}
+
+// ------------------------------------------------------------------ downloads (the page itself may not start downloads)
+let downloads;
+async function getDownloads(){
+  if (downloads !== undefined) return downloads;
+  try { downloads = (window.claude && window.claude.use) ? await window.claude.use("downloads") : null; }
+  catch (e) { downloads = null; }
+  return downloads;
+}
+function plainDownload(name, buffer, type){
+  // a normal website (e.g. hosted on Vercel): the browser's own download
+  const url = URL.createObjectURL(new Blob([buffer], {type}));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.rel = "noopener"; a.style.display = "none";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  say("Saved " + name + " (see your browser's downloads).", "good");
+  return true;
+}
+async function saveFile(name, buffer, type){
+  if (!window.claude) return plainDownload(name, buffer, type);
+  const dl = await getDownloads();
+  if (!dl) { say("Downloading is not available in this view. Open the page in Chrome or Edge on a computer.", "bad"); return false; }
+  try { await dl.save({filename: name, data: new Blob([buffer], {type})}); say("Saved " + name + ".", "good"); return true; }
+  catch (err) {
+    const code = err && err.code;
+    if (code === "declined") say("Download cancelled.", "info");
+    else if (code === "rate_limited") say("Please wait a moment, then click Download again.", "info");
+    else if (code === "host_unavailable") say("This app cannot save files. Open the page in a browser on a computer.", "bad");
+    else say("Could not save " + name + ": " + ((err && err.message) || code || err), "bad");
+    return false;
+  }
+}
+
+// ------------------------------------------------------------------ settings kept in this browser
+function readLabels(){ try { return JSON.parse(localStorage.getItem("pptm_labels") || "null"); } catch (e) { return null; } }
+function writeLabels(v){ try { localStorage.setItem("pptm_labels", JSON.stringify(v)); } catch (e) { /* private mode */ } }
+
+// ------------------------------------------------------------------ page
+function renderTemplates(rows){
+  const by = {en:[], es:[]}; rows.forEach(r => by[r.lang].push(r));
+  $("#tgrid").innerHTML = ["en","es"].map(l => `<div><b>${l==="en"?"English":"Spanish"}</b><table>${
+    by[l].map(r => `<tr><td>${esc(r.strand)} ${esc(r.band)}</td><td>${r.file ? `<span class="pill ok">${r.yours ? "yours" : "ready"}</span> <span class="muted small">${esc(r.file)}</span>` : `<span class="pill err">missing</span>`}</td></tr>`).join("")}</table></div>`).join("");
+}
+function sel(id, field, options, value, unsure){
+  return `<select data-id="${esc(id)}" data-f="${field}" class="${unsure?"unsure":""}" aria-label="${field}">${options.map(o => { const [v,t] = Array.isArray(o) ? o : [o,o]; return `<option value="${esc(v)}" ${v===value?"selected":""}>${esc(t)}</option>`; }).join("")}</select>`;
+}
+function status(it){
+  if (it.error) return `<span class="pill err" title="${esc(it.error)}">cannot read</span>`;
+  if (it.busy) return `<span class="pill run">converting&hellip;</span>`;
+  const r = it.result; if (!r) return `<span class="muted">ready</span>`;
+  if (r.error) return `<span class="pill err" title="${esc(r.error)}">failed</span> <span class="small">${esc(r.error).slice(0,120)}</span>`;
+  const checks = (r.to_check||[]).length;
+  return r.verified ? `<span class="pill ok">done &#10003;</span>${checks?` <span class="pill chk">${checks} to look at</span>`:""}` : `<span class="pill chk">check report</span>`;
+}
+function renderDecks(){
+  $("#deckwrap").style.display = items.length ? "" : "none";
+  $("#decks").innerHTML = items.map(it => {
+    const d = it.detected || {}; const r = it.result;
+    const strand = it.strand || d.strand || "Phonics", band = it.band || d.band || "GK-1", lang = it.lang || d.language || "en";
+    return `<tr><td class="name"><b>${esc(it.name)}</b>${r&&r.output_name?`<div class="small muted">&rarr; ${esc(r.output_name)}</div>`:""}</td>
+      <td>${sel(it.id,"strand",STRANDS,strand,d.strand_conf!==undefined && d.strand_conf<0.6)}</td>
+      <td>${sel(it.id,"band",BANDS,band,d.band_found===false)}</td>
+      <td>${sel(it.id,"lang",LANGS,lang,d.language_conf!==undefined && d.language_conf<0.3)}</td>
+      <td>${status(it)}</td>
+      <td style="white-space:nowrap">${r&&r.ok?`<button data-dl="${esc(it.id)}">Download</button> <button class="link" data-rep="${esc(it.id)}">Report</button>`:""}
+          <button class="link" data-rm="${esc(it.id)}" title="Remove" aria-label="Remove">&times;</button></td></tr>`;
+  }).join("");
+  const done = items.filter(i => i.result && i.result.ok).length;
+  $("#dlall").disabled = !done || busy;
+  $("#convert").disabled = busy || !ready;
+  $("#summary").textContent = done ? `${done} of ${items.length} converted` : `${items.length} deck(s) ready`;
+}
+
+$("#decks").addEventListener("change", e => {
+  const s = e.target; if (s.tagName !== "SELECT") return;
+  const it = items.find(i => i.id === s.dataset.id); if (it) it[s.dataset.f] = s.value; s.classList.remove("unsure");
+});
+$("#decks").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const {rep, rm, dl} = b.dataset;
+  try {
+    if (rep) { const t = await rpc("report", {id: rep}); showReport(items.find(i => i.id === rep).name, t.text); }
+    if (rm) { if (busy) return; await rpc("remove", {id: rm}); items = items.filter(i => i.id !== rm); renderDecks(); }
+    if (dl) { b.disabled = true; const f = await rpc("download", {id: dl}); await saveFile(f.name, f.data, "application/vnd.openxmlformats-officedocument.presentationml.presentation"); b.disabled = false; }
+  } catch (err) { say(err.message, "bad"); b.disabled = false; }
+});
+
+async function addFiles(files){
+  if (!ready) { say("Please wait until the converter has started.", "info"); return; }
+  files = files.filter(f => /\.(pptx|zip)$/i.test(f.name));
+  if (!files.length) { say("Only .pptx files or a .zip of .pptx files.", "bad"); return; }
+  for (const f of files){
+    say("Reading " + f.name + "…"); $("#deckwrap").style.display = "";
+    try {
+      const buf = await f.arrayBuffer();
+      const res = await rpc("addFile", {name: f.name, rel: f.webkitRelativePath || f.name, data: buf}, [buf]);
+      if (res.error) throw new Error(res.error);
+      items.push(...res.items); renderDecks();
+    } catch (err) { say(f.name + ": " + err.message, "bad"); return; }
+  }
+  say(""); renderDecks();
+}
+const drop = $("#drop");
+drop.addEventListener("click", () => { if (ready) $("#files").click(); });
+drop.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && ready) { e.preventDefault(); $("#files").click(); } });
+$("#files").addEventListener("change", e => { addFiles([...e.target.files]); e.target.value = ""; });
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+
+$("#convert").addEventListener("click", async () => {
+  if (busy || !ready) return;
+  busy = true; renderDecks();
+  const batch = new Date().toISOString().slice(0,16).replace(/[-:T]/g, "");
+  let n = 0;
+  for (const it of items){
+    if (it.error) continue;
+    it.busy = true; renderDecks(); n++;
+    say("Converting " + it.name + " (" + n + ")… this takes 10–60 seconds per deck.");
+    const d = it.detected || {};
+    try {
+      const res = await rpc("convert", {id: it.id, batch, strand: it.strand || d.strand, band: it.band || d.band, lang: it.lang || d.language});
+      Object.assign(it, res);
+    } catch (err) { it.result = {error: err.message}; }
+    it.busy = false; renderDecks();
+  }
+  busy = false; renderDecks();
+  const ok = items.filter(i => i.result && i.result.ok).length;
+  say(ok ? `${ok} deck(s) converted. Click Download next to each deck, or Download all.` : "Nothing was converted.", ok ? "good" : "bad");
+});
+$("#dlall").addEventListener("click", async () => {
+  const b = $("#dlall"); b.disabled = true;
+  try { say("Packing the converted decks…"); const f = await rpc("zipAll", {}); await saveFile(f.name, f.data, "application/zip"); }
+  catch (err) { say(err.message, "bad"); }
+  b.disabled = false;
+});
+$("#clear").addEventListener("click", async () => { if (busy) return; try { await rpc("clear", {}); } catch (e) {} items = []; renderDecks(); say(""); });
+
+$("#addtpl").addEventListener("click", () => { if (ready) $("#tplfiles").click(); });
+$("#tplfiles").addEventListener("change", async e => {
+  for (const f of e.target.files){
+    try {
+      const buf = await f.arrayBuffer();
+      const r = await rpc("addTemplate", {name: f.name, data: buf}, [buf]);
+      renderTemplates(r.templates);
+      say(r.error ? r.error : f.name + " will be used in this tab.", r.error ? "bad" : "good");
+    } catch (err) { say(f.name + ": " + err.message, "bad"); }
+  }
+  e.target.value = "";
+});
+function labelsFromForm(){ const labels = {}; for (const lang of ["en","es"]) { labels[lang] = {}; for (const k of ["outcomes","teach","student","time"]) labels[lang][k] = $(`#l_${lang}_${k}`).value.trim(); } return labels; }
+$("#savelabels").addEventListener("click", async () => {
+  const labels = labelsFromForm(); writeLabels(labels);
+  try { await rpc("setLabels", {labels}); $("#saved").textContent = "Saved for this browser."; }
+  catch (err) { $("#saved").textContent = err.message; }
+  setTimeout(() => $("#saved").textContent = "", 3000);
+});
+
+function md(text){
+  const lines = text.split("\n"); let html = "", inList = false, inTable = false;
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+  for (const ln of lines){
+    if (/^\|/.test(ln)){ if (/^\|[-| ]+\|$/.test(ln)) continue;
+      const cells = ln.split("|").slice(1,-1).map(c => inline(c.trim()));
+      if (!inTable){ html += "<div class='scroll'><table><tr>" + cells.map(c => `<th>${c}</th>`).join("") + "</tr>"; inTable = true; }
+      else html += "<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>"; continue; }
+    if (inTable){ html += "</table></div>"; inTable = false; }
+    if (/^- /.test(ln)){ if (!inList){ html += "<ul>"; inList = true; } html += `<li>${inline(ln.slice(2))}</li>`; continue; }
+    if (inList){ html += "</ul>"; inList = false; }
+    const h = ln.match(/^(#{1,3}) (.*)/);
+    if (h) html += `<h${h[1].length+1}>${inline(h[2])}</h${h[1].length+1}>`;
+    else if (ln.trim()) html += `<p>${inline(ln)}</p>`;
+  }
+  return html + (inList ? "</ul>" : "") + (inTable ? "</table></div>" : "");
+}
+function showReport(name, text){ $("#dlgtitle").textContent = "Report – " + name; $("#dlgbody").innerHTML = md(text || ""); $("#dlg").showModal(); }
+$("#dlgclose").addEventListener("click", () => $("#dlg").close());
+
+async function start(){
+  try { await startWorker(); }
+  catch (err) {
+    console.warn("worker failed, running in the page", err);
+    if (worker) { try { worker.terminate(); } catch (e) {} worker = null; }
+    pending.clear();
+    try { boot("Starting the converter (in this page)…"); await startLocal(); }
+    catch (err2) { boot("The converter could not start in this browser view: " + err2.message + ". Try opening the page in Chrome or Edge on a computer.", true); return; }
+  }
+  const saved = readLabels();
+  if (saved) { try { await rpc("setLabels", {labels: saved}); } catch (e) {} }
+  const st = await rpc("state", {});
+  renderTemplates(st.templates);
+  for (const lang of ["en","es"]) for (const k of ["outcomes","teach","student","time"]) $(`#l_${lang}_${k}`).value = (st.labels[lang] || {})[k] || "";
+  items = st.items || [];
+  ready = true; drop.classList.remove("off"); boot(""); renderDecks();
+  getDownloads();
+}
+renderTemplates([]); renderDecks(); start();
+}
+</script>
+</body>
+</html>

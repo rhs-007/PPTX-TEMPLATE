@@ -1,0 +1,81 @@
+PPT Template Migrator - Vercel version (version 3.1.1)
+=====================================================
+
+WHAT THIS IS
+This folder is a ready-made website for Vercel. The converter runs inside each person's
+browser (Chrome or Edge on a computer), so:
+  - decks of any size work (Vercel's server functions only accept files up to 4.5 MB,
+    and most lesson decks are bigger - that is why the server version cannot run there)
+  - the decks never leave the person's computer
+  - nothing to install, no Python on Vercel, no password needed on the server
+
+The first visit downloads about 25 MB (Python for the browser); after that it is quick.
+
+WHAT IS IN THE FOLDER
+  public\               the website (page, converter code, fonts, the 12 templates)
+  vercel.json           tells Vercel: plain website, no build, serve the "public" folder
+  HOW TO PUT IT ON VERCEL.txt   this file
+
+
+STEP 1 - MAKE A NEW, EMPTY GITHUB REPOSITORY
+  Use a NEW repository (for example "ppt-migrator-web").
+  Do NOT use the old "Template" repository: it holds the Python server files, and that is
+  what made Vercel stop with "No python entrypoint found".
+
+  1. Go to https://github.com/new
+  2. Repository name: ppt-migrator-web
+  3. Leave "Add a README file" UNticked.  Click "Create repository".
+
+
+STEP 2 - PUT THESE FILES IN IT  (choose A or B)
+
+  A) In the web browser (no commands)
+     1. On the new repository page click "uploading an existing file".
+     2. Open this folder on your computer, select EVERYTHING inside it
+        (the "public" folder, vercel.json and this txt file) and drag it onto the GitHub page.
+        Keep the "public" folder as a folder - do not open it and drag its files.
+     3. Wait until every file is listed, then click "Commit changes".
+
+  B) With git (PowerShell, in a folder on C:, not on the network drive \\opsfs1)
+        cd "$HOME\Downloads\PPT Template Migrator (Vercel)"
+        git init
+        git add .
+        git commit -m "PPT Template Migrator 3.1.1 - Vercel"
+        git branch -M main
+        git remote add origin https://github.com/rhs-007/ppt-migrator-web.git
+        git push -u origin main
+     (rhs-007 is your GitHub name; change it if you made the repository under another name.)
+
+
+STEP 3 - CONNECT IT TO VERCEL
+  1. Go to https://vercel.com/new and sign in with GitHub.
+  2. Next to "ppt-migrator-web" click "Import".
+  3. Framework Preset: Other
+     Root Directory: ./   (leave as it is)
+     Build and Output Settings: leave as they are (vercel.json sets them).
+     Environment Variables: none.
+  4. Click "Deploy". It takes about a minute.
+  5. Open the address Vercel shows, e.g. https://ppt-migrator-web.vercel.app
+     Share that address with the team.
+
+
+USING IT
+  - Open the address in Chrome or Edge on a computer. Wait for "ready" (first time ~25 MB).
+  - Drop the old decks, check strand / grade / language, click Convert, then Download
+    (or "Download all" for a zip). Click Report next to a deck to read its report.
+  - Files are saved to your browser's Downloads folder.
+
+
+UPDATING TO A NEW VERSION
+  Replace the files in the GitHub repository with the new ones (upload again and commit,
+  or copy them into your git folder, then: git add . ; git commit -m "update" ; git push).
+  Vercel publishes the new version by itself a minute later.
+
+
+GOOD TO KNOW
+  - Vercel's free Hobby plan is for personal, non-commercial use only. For use at work,
+    Vercel asks for the Pro plan.
+  - Anyone who has the address can open the page. The decks themselves stay on each
+    person's computer - the site only sends them the page and the templates.
+  - If the page says it cannot start Python, the network may be blocking cdn.jsdelivr.net
+    (where the browser Python comes from) - ask IT to allow it.
