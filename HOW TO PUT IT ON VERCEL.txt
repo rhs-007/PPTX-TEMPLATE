@@ -1,4 +1,4 @@
-PPT Template Migrator - Vercel version (version 3.1.2)
+PPT Template Migrator - Vercel version (version 3.1.3)
 =====================================================
 
 WHAT THIS IS
@@ -40,7 +40,7 @@ STEP 2 - PUT THESE FILES IN IT  (choose A or B)
         cd "$HOME\Downloads\PPT Template Migrator (Vercel)"
         git init
         git add .
-        git commit -m "PPT Template Migrator 3.1.2 - Vercel"
+        git commit -m "PPT Template Migrator 3.1.3 - Vercel"
         git branch -M main
         git remote add origin https://github.com/rhs-007/ppt-migrator-web.git
         git push -u origin main
