@@ -25,6 +25,7 @@ async function pptmStart(base, pyodideBase, progress) {
   progress("Loading the converter…");
   const get = async (rel) => {
     const r = await fetch(new URL(rel, base).href);
+    if (r.status === 401) throw new Error("You are signed out (a sign-in lasts 12 hours). Reload the page and sign in again.");
     if (!r.ok) throw new Error("Could not load " + rel + " (" + r.status + ")");
     return r;
   };

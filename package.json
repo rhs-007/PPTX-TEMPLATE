@@ -1,0 +1,6 @@
+{
+  "name": "ppt-template-migrator-web",
+  "private": true,
+  "type": "module",
+  "description": "PPT Template Migrator - website for Vercel. middleware.js asks for a user ID and password; the page runs the converter in the browser."
+}

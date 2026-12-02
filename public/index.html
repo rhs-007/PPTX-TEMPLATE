@@ -72,7 +72,16 @@ details summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<header><h1>PPT Template Migrator</h1><p>Old lesson decks &rarr; new Phonics / Reading / Writing templates, content unchanged &middot; runs in your browser &middot; version 3.1.3</p></header>
+<header><h1>PPT Template Migrator</h1><p>Old lesson decks &rarr; new Phonics / Reading / Writing templates, content unchanged &middot; runs in your browser &middot; version 3.1.4</p><nav id="who" hidden style="margin-left:auto;font-size:14px;opacity:.95"></nav>
+<script>
+fetch("/__auth/whoami", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || !j.user) return;
+  const w = document.getElementById("who"), a = (href, text) => { const e = document.createElement("a"); e.href = href; e.textContent = text; e.style.color = "#fff"; return e; };
+  w.append("Signed in as ", Object.assign(document.createElement("b"), {textContent: j.user}), " · ");
+  if (j.role === "admin") w.append(a("/admin", "Admin"), " · ");
+  w.append(a("/logout", "Sign out")); w.hidden = false;
+}).catch(() => {});
+</script></header>
 <div class="boot" id="boot"><span class="spin" id="spin"></span><span id="bootmsg">Starting the converter in your browser&hellip; The first time this downloads about 25&nbsp;MB.</span></div>
 <main>
   <section class="card">
