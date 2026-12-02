@@ -116,7 +116,8 @@ function loginPage(next, error) {
 <label for="u">User ID</label><input id="u" name="user" autocomplete="username" required autofocus>
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
 ${error ? `<div class="err" role="alert">${esc(error)}</div>` : ''}
-<button type="submit">Sign in</button></form>`);
+<button type="submit">Sign in</button></form>
+<script>{const n=document.querySelector('[name=next]');if(location.hash&&n&&n.value.indexOf('#')<0)n.value+=location.hash;}</script>`);
 }
 
 function lockedPage() {

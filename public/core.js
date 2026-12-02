@@ -84,6 +84,19 @@ async function pptmHandle(be, op, a) {
     if (op === "zipAll") { try { py.FS.unlink(out.path); } catch (e) { /* ignore */ } }
     return [{ name: out.name, data: data.buffer }, [data.buffer]];
   }
+  if (op === "language") {                       // one deck -> English (United States) everywhere
+    const dir = "/app/work/lang/" + Math.random().toString(36).slice(2, 10);
+    be.mk(dir);
+    const path = dir + "/" + (a.name || "deck.pptx").replace(/[\\/:*?"<>|\x00-\x1f]/g, "_");
+    py.FS.writeFile(path, new Uint8Array(a.data));
+    let info;
+    try { info = call("language", { path }); }
+    finally { try { py.FS.unlink(path); } catch (e) { /* ignore */ } }
+    const data = py.FS.readFile(info.path);
+    try { py.FS.unlink(info.path); py.FS.rmdir(dir); } catch (e) { /* ignore */ }
+    delete info.path;
+    return [{ name: a.name, data: data.buffer, info }, [data.buffer]];
+  }
   if (op === "remove" || op === "clear") return [call(op, a)];
   if (op === "setLabels") return [call("set_labels", a)];
   if (op === "addTemplate") {

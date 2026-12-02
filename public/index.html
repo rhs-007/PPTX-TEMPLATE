@@ -3,10 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PPTX</title>
-<link rel="icon" href="images/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<title>PPT Template Migrator</title>
+<link rel="icon" href="data:,">
 <style>
 /* VOICE: a calm work tool - the same app the team already uses, now in the browser.
    IDEA: a conversion desk: drop old decks in, check the guesses, take new decks out.
@@ -70,11 +68,25 @@ dialog .body table{font-size:12.5px} dialog .body td,dialog .body th{padding:4px
 .labels{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;max-width:720px}
 details summary{cursor:pointer;font-weight:600}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:-4px}
+.tabs button{border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;background:none;color:var(--muted);font-weight:600;padding:9px 16px;margin-bottom:-1px}
+.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--brand)}
+.tabpanel{display:grid;gap:18px}
+.tabpanel[hidden]{display:none}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.zones{grid-template-columns:1fr}}
+.step{font-weight:600;margin:0 0 8px}
+.drop.new{border-color:#7fb99a}
+.flist{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.flist li{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.flist li span{overflow-wrap:anywhere}
+table.rep td,table.rep th{font-size:12.5px;padding:4px 6px}
+td details{margin-top:4px}
 @media(max-width:600px){.labels{grid-template-columns:1fr}.labels>span:first-child{display:none}}
 </style>
 </head>
 <body>
-<header><h1>PPT Template Migrator</h1><p>Old lesson decks &rarr; new Phonics / Reading / Writing templates, content unchanged &middot; runs in your browser &middot; version 3.1.4</p><nav id="who" hidden style="margin-left:auto;font-size:14px;opacity:.95"></nav>
+<header><h1>PPT Template Migrator</h1><p>Old lesson decks &rarr; new Phonics / Reading / Writing templates, content unchanged &middot; runs in your browser &middot; version 3.2.0</p><nav id="who" hidden style="margin-left:auto;font-size:14px;opacity:.95"></nav>
 <script>
 fetch("/__auth/whoami", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
   if (!j || !j.user) return;
@@ -86,6 +98,12 @@ fetch("/__auth/whoami", {cache: "no-store"}).then(r => r.ok ? r.json() : null).t
 </script></header>
 <div class="boot" id="boot"><span class="spin" id="spin"></span><span id="bootmsg">Starting the converter in your browser&hellip; The first time this downloads about 25&nbsp;MB.</span></div>
 <main>
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="t-convert" aria-controls="tab-convert" aria-selected="true">Convert decks</button>
+    <button role="tab" id="t-comments" aria-controls="tab-comments" aria-selected="false">Restore comments</button>
+    <button role="tab" id="t-lang" aria-controls="tab-lang" aria-selected="false">Language &rarr; English (US)</button>
+  </nav>
+  <div class="tabpanel" id="tab-convert" role="tabpanel" aria-labelledby="t-convert">
   <section class="card">
     <h2>1. Add old decks <span class="muted small">.pptx files, or a .zip of folders (Phonics / Reading / Writing)</span></h2>
     <div id="drop" class="drop off" tabindex="0" role="button" aria-label="Add decks"><b>Drop decks here</b><br><span class="muted">or click to choose files</span>
@@ -126,6 +144,82 @@ fetch("/__auth/whoami", {cache: "no-store"}).then(r => r.ok ? r.json() : null).t
       <div class="bar"><button id="savelabels">Save settings</button><span id="saved" class="muted"></span></div>
     </details>
   </section>
+  </div>
+
+  <div class="tabpanel" id="tab-comments" role="tabpanel" aria-labelledby="t-comments" hidden>
+  <section class="card">
+    <h2>Restore comments <span class="muted small">old deck &rarr; new deck, nothing else changes</span></h2>
+    <p class="muted small" style="margin:-4px 0 14px">Puts the review comments from the <b>old</b> deck back into the <b>new</b> deck
+      (for example when comments were deleted). Only the comments are added; the slides, their text, styles, formats,
+      pictures and the notes are not touched. Before you download, the deck is set to English (US).</p>
+    <div class="zones">
+      <div>
+        <div class="step">1&nbsp; Old decks <span class="muted small">&ndash; the comments come from here</span></div>
+        <div class="drop" id="c_dropOld" tabindex="0" role="button" aria-label="Choose old decks">
+          <b>Drop the OLD decks here</b><br><span class="muted small">or click to choose them</span>
+          <input type="file" id="c_filesOld" accept=".pptx" multiple hidden>
+        </div>
+        <ul class="flist" id="c_listOld"></ul>
+      </div>
+      <div>
+        <div class="step">2&nbsp; New decks <span class="muted small">&ndash; the comments go back into these</span></div>
+        <div class="drop new" id="c_dropNew" tabindex="0" role="button" aria-label="Choose new decks">
+          <b>Drop the NEW decks here</b><br><span class="muted small">or click to choose them</span>
+          <input type="file" id="c_filesNew" accept=".pptx" multiple hidden>
+        </div>
+        <ul class="flist" id="c_listNew"></ul>
+      </div>
+    </div>
+    <p class="hint">Each new deck is paired with the old deck of the same name (NEW_PRES_X.pptx with PRES_X.pptx).
+      If the names differ, choose the old deck in the list below.</p>
+    <div class="msg" id="c_msg" role="status"></div>
+  </section>
+  <section class="card" id="c_pairsCard" hidden>
+    <h2>Decks to fix
+      <span class="bar" style="margin:0"><button id="c_clear" class="link">Clear</button><button class="primary" id="c_run">Put back the missing comments</button></span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>New deck</th><th>Old deck (comments come from here)</th><th>Comments</th><th>Result</th></tr></thead>
+      <tbody id="c_pairs"></tbody>
+    </table></div>
+    <div class="bar"><button id="c_dlall" hidden>Download all (.zip)</button></div>
+  </section>
+  <section class="card">
+    <details><summary>What it does</summary>
+    <ul class="small">
+      <li>Finds each old slide that has comments and the same slide in the new deck (same slide in the file, else the same text,
+        else the same position).</li>
+      <li>Adds the old comments that the new slide does not have (with their replies and authors). Comments that are already
+        there are left as they are, so nothing is doubled.</li>
+      <li>A comment that was fixed to a box the new template replaced is fixed to its slide instead.</li>
+      <li>Checks every part of the file: slides, notes, layouts, masters and pictures must be byte-for-byte the same as in the
+        new deck you gave. Only the comment parts and their links are new.</li>
+      <li>Then sets the language to English (US) everywhere (only language tags change - checked).</li>
+    </ul></details>
+  </section>
+  </div>
+
+  <div class="tabpanel" id="tab-lang" role="tabpanel" aria-labelledby="t-lang" hidden>
+  <section class="card">
+    <h2>Language &rarr; English (US) <span class="muted small">any deck, nothing else changes</span></h2>
+    <p class="muted small" style="margin:-4px 0 14px">Whatever language the text has (English (India), English (UK), Spanish&hellip;),
+      every piece of text gets the language <b>English (United States)</b>: slides, notes, layouts, masters, comments, charts and SmartArt.
+      The text, fonts, sizes, colours, pictures, animations and notes stay exactly as they are. Starts as soon as you add a deck.</p>
+    <div id="l_drop" class="drop" tabindex="0" role="button" aria-label="Add decks"><b>Drop decks here</b><br><span class="muted">or click to choose files (.pptx)</span>
+      <input id="l_files" type="file" accept=".pptx,.pptm,.potx,.ppsx" multiple hidden></div>
+    <div id="l_wrap" style="display:none;margin-top:14px">
+      <div class="scroll"><table><thead><tr><th>Deck</th><th>Language before</th><th>Now</th><th></th></tr></thead>
+      <tbody id="l_rows"></tbody></table></div>
+      <div class="bar">
+        <button id="l_dlall" disabled>Download all (.zip)</button>
+        <button id="l_clear" class="link">Clear list</button>
+        <span id="l_summary" class="muted"></span>
+      </div>
+    </div>
+    <div class="msg" id="l_msg" role="status"></div>
+    <p class="note">The file keeps its name. Every part of the file without text is kept byte for byte; the deck is saved only when
+      nothing but language tags differs from your deck.</p>
+  </section>
+  </div>
 </main>
 
 <dialog id="dlg"><div class="head"><b id="dlgtitle">Report</b><button id="dlgclose">Close</button></div><div class="body" id="dlgbody"></div></dialog>
@@ -137,9 +231,13 @@ const $ = s => document.querySelector(s);
 const STRANDS = ["Phonics","Reading","Writing"], BANDS = ["GK-1","G2-5"], LANGS = [["en","English"],["es","Spanish"]];
 const BASE = new URL("./", location.href).href;
 let items = [], ready = false, busy = false;
+let readyOk, readyFail;
+const readyP = new Promise((res, rej) => { readyOk = res; readyFail = rej; });
+readyP.catch(() => {});
 
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function say(text, kind){ const m = $("#msg"); m.textContent = text || ""; m.className = "msg" + (text ? " show " + (kind||"info") : ""); }
+window.__pptmSay = say;
 function boot(text, bad){
   const b = $("#boot");
   if (!text && !bad) { b.style.display = "none"; return; }
@@ -184,18 +282,20 @@ async function getDownloads(){
   catch (e) { downloads = null; }
   return downloads;
 }
-function plainDownload(name, buffer, type){
+function plainDownload(name, buffer, type, tell){
+  tell = tell || say;
   // a normal website (e.g. hosted on Vercel): the browser's own download
   const url = URL.createObjectURL(new Blob([buffer], {type}));
   const a = document.createElement("a");
   a.href = url; a.download = name; a.rel = "noopener"; a.style.display = "none";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  say("Saved " + name + " (see your browser's downloads).", "good");
+  tell("Saved " + name + " (see your browser's downloads).", "good");
   return true;
 }
-async function saveFile(name, buffer, type){
-  if (!window.claude) return plainDownload(name, buffer, type);
+async function saveFile(name, buffer, type, tell){
+  const say = tell || window.__pptmSay;
+  if (!window.claude) return plainDownload(name, buffer, type, say);
   const dl = await getDownloads();
   if (!dl) { say("Downloading is not available in this view. Open the page in Chrome or Edge on a computer.", "bad"); return false; }
   try { await dl.save({filename: name, data: new Blob([buffer], {type})}); say("Saved " + name + ".", "good"); return true; }
@@ -228,7 +328,8 @@ function status(it){
   const r = it.result; if (!r) return `<span class="muted">ready</span>`;
   if (r.error) return `<span class="pill err" title="${esc(r.error)}">failed</span> <span class="small">${esc(r.error).slice(0,120)}</span>`;
   const checks = (r.to_check||[]).length;
-  return r.verified ? `<span class="pill ok">done &#10003;</span>${checks?` <span class="pill chk">${checks} to look at</span>`:""}` : `<span class="pill chk">check report</span>`;
+  const en = r.language_check && !/could not run/.test(r.language_check) ? ` <span class="pill ok" title="${esc(r.language_check)}">English (US)</span>` : "";
+  return (r.verified ? `<span class="pill ok">done &#10003;</span>${checks?` <span class="pill chk">${checks} to look at</span>`:""}` : `<span class="pill chk">check report</span>`) + en;
 }
 function renderDecks(){
   $("#deckwrap").style.display = items.length ? "" : "none";
@@ -351,7 +452,7 @@ function md(text){
   }
   return html + (inList ? "</ul>" : "") + (inTable ? "</table></div>" : "");
 }
-function showReport(name, text){ $("#dlgtitle").textContent = "Report – " + name; $("#dlgbody").innerHTML = md(text || ""); $("#dlg").showModal(); }
+function showReport(name, text){ $("#dlgtitle").textContent = /^(Language|Report) – /.test(name) ? name : "Report – " + name; $("#dlgbody").innerHTML = md(text || ""); $("#dlg").showModal(); }
 $("#dlgclose").addEventListener("click", () => $("#dlg").close());
 
 async function start(){
@@ -361,7 +462,8 @@ async function start(){
     if (worker) { try { worker.terminate(); } catch (e) {} worker = null; }
     pending.clear();
     try { boot("Starting the converter (in this page)…"); await startLocal(); }
-    catch (err2) { boot("The converter could not start in this browser view: " + err2.message + ". Try opening the page in Chrome or Edge on a computer.", true); return; }
+    catch (err2) { boot("The converter could not start in this browser view: " + err2.message + ". Try opening the page in Chrome or Edge on a computer.", true);
+      readyFail(new Error("The converter could not start in this browser view. Try Chrome or Edge on a computer.")); return; }
   }
   const saved = readLabels();
   if (saved) { try { await rpc("setLabels", {labels: saved}); } catch (e) {} }
@@ -369,11 +471,30 @@ async function start(){
   renderTemplates(st.templates);
   for (const lang of ["en","es"]) for (const k of ["outcomes","teach","student","time"]) $(`#l_${lang}_${k}`).value = (st.labels[lang] || {})[k] || "";
   items = st.items || [];
-  ready = true; drop.classList.remove("off"); boot(""); renderDecks();
+  ready = true; drop.classList.remove("off"); boot(""); renderDecks(); readyOk();
   getDownloads();
 }
+// shared with the Restore comments and Language tabs (comments.js, lang.js)
+window.PPTM = {
+  rpc, saveFile, isReady: () => ready, whenReady: () => readyP, showText: showReport,
+  stampName: (base, ext) => { const d = new Date(), p = (x) => String(x).padStart(2, "0");
+    return `${base}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${ext}`; },
+};
+// tabs (the address remembers the tab: #comments, #language)
+const TABS = {convert: "", comments: "#comments", lang: "#language"};
+function showTab(name){
+  for (const k of Object.keys(TABS)) {
+    $("#tab-" + k).hidden = k !== name;
+    $("#t-" + k).setAttribute("aria-selected", String(k === name));
+  }
+}
+for (const k of Object.keys(TABS)) $("#t-" + k).addEventListener("click", () => { showTab(k); history.replaceState(null, "", TABS[k] || location.pathname + location.search); });
+showTab(Object.keys(TABS).find(k => TABS[k] && TABS[k] === location.hash) || "convert");
 renderTemplates([]); renderDecks(); start();
 }
 </script>
+<script src="jszip.min.js"></script>
+<script src="comments.js"></script>
+<script src="lang.js"></script>
 </body>
 </html>
