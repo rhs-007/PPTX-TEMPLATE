@@ -1,4 +1,4 @@
-PPT Template Migrator - Vercel version (version 3.2.0)
+PPT Template Migrator - Vercel version (version 3.2.1)
 =====================================================
 
 WHAT THIS IS
@@ -9,7 +9,7 @@ browser (Chrome or Edge on a computer), so:
   - the decks never leave the person's computer
   - nothing to install, no Python on Vercel
 
-NEW IN 3.2.0: THE SITE ASKS FOR A USER ID AND PASSWORD
+NEW IN 3.2.1: THE SITE ASKS FOR A USER ID AND PASSWORD
   Nobody can open the page, the converter or the templates without signing in.
   You are the OWNER (the Vercel project is in your Vercel account - only you can change its
   settings) and the ADMIN (your user ID is ADMIN_USER). You decide who else may sign in.
@@ -52,14 +52,14 @@ STEP 2 - PUT THESE FILES IN IT  (choose A or B)
         cd "$HOME\Downloads\PPT Template Migrator (Vercel)"
         git init
         git add .
-        git commit -m "PPT Template Migrator 3.2.0 - Vercel with sign-in"
+        git commit -m "PPT Template Migrator 3.2.1 - Vercel with sign-in"
         git branch -M main
         git remote add origin https://github.com/rhs-007/ppt-migrator-web.git
         git push -u origin main
      If the repository already has the older version: copy everything from this folder into
      your git folder (replace the files), then
         git add -A
-        git commit -m "PPT Template Migrator 3.2.0 - Vercel with sign-in"
+        git commit -m "PPT Template Migrator 3.2.1 - Vercel with sign-in"
         git push
      (rhs-007 is your GitHub name; change it if you made the repository under another name.)
 
